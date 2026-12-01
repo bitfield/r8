@@ -1088,7 +1088,7 @@ pub fn format_line(tokens: &[Token]) -> String {
                     ByteLiteral(byte) => write!(source, "{byte:#04X}"),
                     Comma => write!(source, ", "),
                     Comment(comment) => {
-                        let padding = 18_usize.saturating_sub(source.len());
+                        let padding = 19_usize.saturating_sub(source.len());
                         write!(source, "{} ; {comment}", " ".repeat(padding))
                     }
                     Identifier(text) | Illegal(text) => {
