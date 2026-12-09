@@ -1197,10 +1197,10 @@ mod tests {
 LOOP:
     dec a
     beq 0x03
-    jmp LOOP       ; repeat
+    jmp LOOP        ; repeat
 END:
-    ld cd, 0xBABE  ; babe
-    ld h, (cd)     ; lined up with above
+    ld cd, 0xBABE   ; babe
+    ld h, (cd)      ; lined up with above
     halt
     data 0x0E, \"Hello, world!\", 0x0A
 ";
@@ -1215,10 +1215,10 @@ END:
     LOOP:
         dec a
         beq 0x03
-        jmp LOOP ; repeat
+        jmp LOOP  ; repeat
     END:
-        ld cd, 0xBABE ; babe
-        ld h, (cd) ; lined up with above
+        ld cd, 0xBABE  ; babe
+        ld h, (cd)  ; lined up with above
         halt
         data 0x0E, \"Hello, world!\", 0x0A
 ";
@@ -1231,10 +1231,10 @@ C000 10 10            ld a, 0x10
 C002              LOOP:
 C002 40               dec a
 C003 F1 03            beq 0x03
-C005 F7 02 C0         jmp LOOP       ; repeat
+C005 F7 02 C0         jmp LOOP        ; repeat
 C008              END:
-C008 19 BE BA         ld cd, 0xBABE  ; babe
-C00B 1D 97            ld h, (cd)     ; lined up with above
+C008 19 BE BA         ld cd, 0xBABE   ; babe
+C00B 1D 97            ld h, (cd)      ; lined up with above
 C00D 00               halt
 C00E 0E 48 65 6C      data 0x0E, \"Hello, world!\", 0x0A
 C012 6C 6F 2C 20
