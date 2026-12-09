@@ -46,8 +46,10 @@
     cmp gh, 0x4567
     bne TEST_FAIL
 
+    ld gh, sp
     ld sp, 0x89AB
     cmp sp, 0x89AB
     bne TEST_FAIL
-
+    ld sp, gh
+    
     include lib/test.asm

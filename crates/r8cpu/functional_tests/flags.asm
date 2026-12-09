@@ -15,5 +15,17 @@
 
     ld d, 0x7F
     bmi TEST_FAIL
-    
+
+    sei
+    push ps
+    pop a
+    test a, 0x04
+    beq TEST_FAIL
+
+    cli
+    push ps
+    pop a
+    test a, 0x04
+    bne TEST_FAIL
+
     include lib/test.asm
