@@ -72,7 +72,8 @@ impl Assembler {
         self.line_no = 1;
         self.loc = BASE;
         self.prev_loc = BASE;
-        self.pass()?;
+        self.pass()
+            .context(format!("{}:{}", self.path, self.line_no))?;
         Ok(self.code.clone())
     }
 
