@@ -10,9 +10,17 @@
     ld b, 0x01
     beq TEST_FAIL
 
+    ld c, 0x7F
+    bpl OK1
+    bra TEST_FAIL
+OK1:
     ld c, 0x80
     bpl TEST_FAIL
 
+    ld d, 0xFF
+    bmi OK2
+    bra TEST_FAIL
+OK2:
     ld d, 0x7F
     bmi TEST_FAIL
 

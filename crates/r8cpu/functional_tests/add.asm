@@ -1,3 +1,4 @@
+; add R, N
     ld a, 0x00
     bne TEST_FAIL   ; Z=1
     clc
@@ -16,6 +17,7 @@
     cmp b, 0x01     ; carry included in add
     bne TEST_FAIL
 
+; add R1, R2
     ld a, 0x00
     bne TEST_FAIL   ; Z=1
     ld b, 0x01
@@ -36,6 +38,7 @@
     cmp b, 0x01     ; carry included in add
     bne TEST_FAIL
 
+; add RR, NN
     ld ab, 0x0000
     bne TEST_FAIL   ; Z=1
     clc
