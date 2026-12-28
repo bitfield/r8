@@ -10,7 +10,7 @@ use r8cpu::{
 
 use crate::token::{
     Token::{self, *},
-    Tokenizer, tokenize_source_file,
+    Tokenizer, tokenize_with_includes,
 };
 
 /// The default base address for assembled code.
@@ -723,15 +723,17 @@ impl Assembler {
     /// * Syntax errors.
     pub fn pass(&mut self) -> Result<()> {
         while let Ok(token) = self.next_token() {
+            #[expect(clippy::match_same_arms, reason = "two different no-ops")]
             match token {
-                Comment(_) => {}
-                Newline => {
-                    self.update_listing();
-                    self.line_no = self.line_no.checked_add(1).context("line count overflow")?;
-                }
+                Comment(_) => {} // generates no object code
+                Include(_) => {} // only encountered in format mode
                 Keyword(kw) => self.assemble_kw(&kw)?,
                 LabelDef(label) => {
                     self.labels.insert(label, self.loc);
+                }
+                Newline => {
+                    self.update_listing();
+                    self.line_no = self.line_no.checked_add(1).context("line count overflow")?;
                 }
                 unexpected => bail!("unexpected token {unexpected}"),
             }
@@ -1049,7 +1051,7 @@ pub fn assemble_with_debug(source: &str) -> Result<Vec<u8>> {
 /// * File read errors
 /// * Syntax errors
 pub fn assemble_source_file(path: impl AsRef<Path>) -> Result<Vec<u8>> {
-    let tokens = tokenize_source_file(&path)?;
+    let tokens = tokenize_with_includes(&path)?;
     let mut asm = Assembler::new(tokens);
     asm.path = path.as_ref().display().to_string();
     asm.assemble()
@@ -1071,7 +1073,6 @@ pub fn disassemble(code: &[u8]) -> String {
 #[must_use]
 pub fn format_line(tokens: &[Token]) -> String {
     use core::fmt::Write as _;
-
     let mut source = String::new();
     match tokens {
         [Comment(comment), Newline] => {
@@ -1095,7 +1096,7 @@ pub fn format_line(tokens: &[Token]) -> String {
                     Identifier(text) | Illegal(text) => {
                         write!(source, "{text}")
                     }
-                    Include(_) => Ok(()),
+                    Include(path) => write!(source, "    include {path}"),
                     Keyword(kw) => write!(source, "    {kw} "),
                     LabelDef(label) => write!(source, "{label}:"),
                     Newline => writeln!(source),

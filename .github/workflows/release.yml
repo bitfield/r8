@@ -45,11 +45,11 @@ jobs:
           tool: cross
       - name: Build-Linux
         if: matrix.os == 'ubuntu-latest'
-        run: cross build --release --locked --target ${{ matrix.target }} --bin r8asm
+        run: cross build --release --locked --target ${{ matrix.target }} --bin r8asm --bin r8fmt
       - name: Build
         if: matrix.os != 'ubuntu-latest'
-        run: cargo build --release --locked --target ${{ matrix.target }} --bin r8asm
-      - name: Windows-upload
+        run: cargo build --release --locked --target ${{ matrix.target }} --bin r8asm --bin r8fmt
+      - name: Windows-upload-asm
         if: matrix.os == 'windows-latest'
         uses: svenstaro/upload-release-action@v2
         with:
@@ -58,12 +58,30 @@ jobs:
           asset_name: r8asm-${{ matrix.target }}.exe
           tag: ${{ github.ref }}
           overwrite: true
-      - name: Upload
+      - name: Windows-upload-fmt
+        if: matrix.os == 'windows-latest'
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: target/${{ matrix.target }}/release/r8fmt.exe
+          asset_name: r8fmt-${{ matrix.target }}.exe
+          tag: ${{ github.ref }}
+          overwrite: true
+      - name: Upload-asm
         if: matrix.os != 'windows-latest'
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: target/${{ matrix.target }}/release/r8asm
           asset_name: r8asm-${{ matrix.target }}
+          tag: ${{ github.ref }}
+          overwrite: true
+      - name: Upload-fmt
+        if: matrix.os != 'windows-latest'
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: target/${{ matrix.target }}/release/r8fmt
+          asset_name: r8fmt-${{ matrix.target }}
           tag: ${{ github.ref }}
           overwrite: true

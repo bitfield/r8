@@ -3,7 +3,7 @@
     call SUBR
     bcc TEST_FAIL
     bra TEST_PASS
-    
+
 SUBR:
     ld a, (sp+0x01)
     cmp a, 0x07

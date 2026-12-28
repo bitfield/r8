@@ -64,6 +64,8 @@ pub struct Tokenizer<'src> {
     pub debug: bool,
     /// Working directory (used to find included files).
     pub dir: Option<PathBuf>,
+    /// Process include directives?
+    pub includes: bool,
 }
 
 impl<'src> Tokenizer<'src> {
@@ -86,15 +88,16 @@ impl<'src> Tokenizer<'src> {
         {
             path = parent.join(path);
         }
-        tokenize_source_file(&path)
+        tokenize_with_includes(&path)
     }
 
     #[must_use]
     pub fn new(source: &'src str) -> Self {
         Self {
-            debug: false,
             chars: source.chars().peekable(),
+            debug: false,
             dir: None,
+            includes: true,
         }
     }
 
@@ -202,7 +205,9 @@ impl<'src> Tokenizer<'src> {
                 ch => self.read_token(Illegal(ch.to_string())),
             };
             self.debug_print(format!("token: {token}"));
-            if let Include(path) = token {
+            if self.includes
+                && let Include(path) = token
+            {
                 tokens.extend(self.include(&path)?);
             } else {
                 tokens.push(token);
@@ -227,13 +232,26 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>> {
 /// # Errors
 ///
 /// * Any errors returned by [`fs::read_to_string`].
-pub fn tokenize_source_file(path: impl AsRef<Path>) -> Result<Vec<Token>> {
+pub fn tokenize_with_includes(path: impl AsRef<Path>) -> Result<Vec<Token>> {
     let path = path.as_ref();
     let source = fs::read_to_string(path).context(format!("{}", path.display()))?;
     let mut tokenizer = Tokenizer::new(&source);
     if let Some(parent) = path.parent() {
         tokenizer.dir = Some(PathBuf::from(parent));
     }
+    tokenizer.tokenize()
+}
+
+/// Tokenize source file at `path`.
+///
+/// # Errors
+///
+/// * Any errors returned by [`fs::read_to_string`].
+pub fn tokenize_without_includes(path: impl AsRef<Path>) -> Result<Vec<Token>> {
+    let path = path.as_ref();
+    let source = fs::read_to_string(path).context(format!("{}", path.display()))?;
+    let mut tokenizer = Tokenizer::new(&source);
+    tokenizer.includes = false;
     tokenizer.tokenize()
 }
 
