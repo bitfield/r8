@@ -42,24 +42,6 @@ C000 19 FD FF         ld cd, 0xFFFD  ; top of possible RAM
 C003 10 02            ld a, 0x02
 ```
 
-The `--stdoutformat` switch will print a formatted version of the source code:
-
-```sh
-r8asm --stdoutformat my_prog.asm
-```
-
-```txt
-RAM_TEST:
-    ld cd, 0xFFFD  ; top of possible RAM
-    ld a, 0x02
-```
-
-The `--format` switch will apply the same formatting to the source file in-place:
-
-```sh
-r8asm --format my_prog.asm
-```
-
 ## Disassembling R8 binary files
 
 Use the `--dis` switch to disassemble a binary file:
@@ -70,6 +52,26 @@ r8asm --dis my_prog.bin
 
 This will print the disassembled listing.
 
+## Formatting
+
+The `r8fmt` tool will apply canonical formatting to a source file in place:
+
+```sh
+r8fmt my_prog.asm
+```
+
+The `--stdout` switch will print the formatted source to standard output instead:
+
+```sh
+r8fmt --stdout my_prog.asm
+```
+
+```txt
+RAM_TEST:
+    ld cd, 0xFFFD  ; top of possible RAM
+    ld a, 0x02
+```
+
 # See also
 
 * [`r8cpu`](https://crates.io/crates/r8cpu): Core types and logic for the R8 architecture.
@@ -77,4 +79,5 @@ This will print the disassembled listing.
 
 # Changelog
 
+* **0.5.0** — split `r8asm` and `r8fmt` into separate binaries
 * **0.4.0** — listing and formatting
